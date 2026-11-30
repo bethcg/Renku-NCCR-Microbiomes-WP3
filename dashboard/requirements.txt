@@ -1,6 +1,7 @@
-# Dashboard (Streamlit) dependencies, pinned to the tested versions.
+# Dashboard (Streamlit) dependencies, pinned to versions tested with
+# Python 3.11, the version Renku's Python builder uses for the app.
 streamlit==1.67.0
 plotly==7.2.0
 pandas==3.1.1
-numpy==2.5.5
-scipy==1.18.1
+numpy==2.4.6
+scipy==1.17.1
