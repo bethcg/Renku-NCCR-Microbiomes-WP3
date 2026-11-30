@@ -1,16 +1,15 @@
 """
 Interactive dashboard for the WP3 wheat-rhizosphere microbiome analysis.
 
-Renku serves this as a web-application session via the Procfile:
-    web: streamlit run src/microbiome_app.py --server.port $RENKU_SESSION_PORT ...
-
-Run locally with:   streamlit run src/microbiome_app.py
+Renku serves this as an app built from this folder (dashboard/), started by
+dashboard/Procfile. Run it yourself from the project root with:
+    streamlit run dashboard/microbiome_app.py
 """
 import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-import microbiome_data as md  # same folder (src/) is on sys.path when run from here
+import microbiome_data as md  # same folder (dashboard/) is on sys.path when run from here
 
 # ------------------------------------------------------------------ page setup
 st.set_page_config(page_title="WP3 Microbiome Dashboard", layout="wide")

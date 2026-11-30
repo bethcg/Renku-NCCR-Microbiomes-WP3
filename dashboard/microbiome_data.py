@@ -11,19 +11,43 @@ Zenodo 10.5281/zenodo.14514438 (CC-BY-4.0); mirror github.com/dgarrs/RhizCom.
 """
 from __future__ import annotations
 import os
+import tempfile
 import urllib.request
 import numpy as np
 import pandas as pd
 from scipy.spatial.distance import pdist, squareform
 
-# repo-root/data, regardless of where the app is launched from
-DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 _MIRROR = "https://raw.githubusercontent.com/dgarrs/RhizCom/main/Amplicon_sequence_analyses"
 _FILES = {  # local name -> remote name (same mapping as analysis/00_get_data.R)
     "asv_counts.txt": "ASV_sequences.txt",
     "taxonomy.txt": "Taxtable_dada2.txt",
     "metadata.txt": "metadata.txt",
 }
+
+
+def _default_data_dir() -> str:
+    """Folder holding the three input files.
+
+    1. $MICROBIOME_DATA_DIR, if set;
+    2. the project's data/ folder (shared with analysis/00_get_data.R) when it
+       already holds the files or can be written to (Renku sessions, laptops);
+    3. a temporary folder otherwise (e.g. a read-only Renku app container).
+    """
+    if os.environ.get("MICROBIOME_DATA_DIR"):
+        return os.environ["MICROBIOME_DATA_DIR"]
+    repo_data = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+    if all(os.path.exists(os.path.join(repo_data, f)) for f in _FILES):
+        return repo_data
+    try:
+        os.makedirs(repo_data, exist_ok=True)
+        if os.access(repo_data, os.W_OK):
+            return repo_data
+    except OSError:
+        pass
+    return os.path.join(tempfile.gettempdir(), "wp3-microbiome-data")
+
+
+DATA_DIR = _default_data_dir()
 
 
 def ensure_data(data_dir: str = DATA_DIR) -> None:
