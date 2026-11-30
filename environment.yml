@@ -3,14 +3,15 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  # R itself (RStudio is provided by the Renku session image; see
-  # R_bioconductor_NCCR_microbiomes/Dockerfile in the sibling project) plus
-  # every CRAN/Bioconductor package the analysis/ scripts import.
-  - r-base>=4.3
-  - r-data.table   # 00_get_data.R / 01_build_phyloseq.R
-  - r-tibble       # 01_build_phyloseq.R, 02_diversity_ordination.R
-  - r-dplyr        # 02_diversity_ordination.R
-  - r-ggplot2      # 02_diversity_ordination.R
-  - r-patchwork    # 02_diversity_ordination.R
-  - bioconductor-phyloseq  # 01_build_phyloseq.R, 02_diversity_ordination.R
-  - snakemake-minimal      # runs the Snakefile pipeline (optional, see README)
+  # R plus every CRAN/Bioconductor package the analysis/ scripts import.
+  # RStudio is added by the Renku session launcher (built from this file).
+  # Versions are pinned so every rebuild gives the same environment; change
+  # them deliberately and check that CI still reproduces the figure.
+  - r-base=4.5.3
+  - r-data.table=1.18.6.1        # 01_build_phyloseq.R
+  - r-tibble=3.3.1               # 01_build_phyloseq.R, 02_diversity_ordination.R
+  - r-dplyr=1.2.1                # 02_diversity_ordination.R
+  - r-ggplot2=4.0.3              # 02_diversity_ordination.R
+  - r-patchwork=1.3.2            # 02_diversity_ordination.R
+  - bioconductor-phyloseq=1.54.2 # 01_build_phyloseq.R, 02_diversity_ordination.R
+  - snakemake-minimal=9.27.2     # runs the Snakefile pipeline

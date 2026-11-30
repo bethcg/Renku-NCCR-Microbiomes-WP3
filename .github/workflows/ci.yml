@@ -1,0 +1,72 @@
+name: ci
+# Reproduces the tutorial end to end on every push, the way a Renku session does:
+# the Zenodo record is placed next to the project (like the mounted data connector)
+# and the whole Snakemake pipeline runs in the environment from environment.yml.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # Same folder name and layout as the Renku data connector mount.
+  CONNECTOR_DIR: assessing-rhizosphere-communit-doi-10.5281-zenodo.14514438
+  ZENODO_ZIP: https://zenodo.org/records/14514438/files/dgarrs/RhizCom-v2.0.0.zip?download=1
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+          cache-environment: true
+      - name: Stage the Zenodo record as a sibling folder (like the data connector)
+        run: |
+          mkdir -p "../${CONNECTOR_DIR}/dgarrs"
+          curl -fsSL -o "../${CONNECTOR_DIR}/dgarrs/RhizCom-v2.0.0.zip" "${ZENODO_ZIP}"
+      - name: Run the pipeline (snakemake)
+        run: snakemake --cores 2
+      - name: Check outputs
+        run: |
+          for f in outputs/phyloseq.rds outputs/alpha_diversity.csv outputs/figure_diversity_ordination.png; do
+            test -s "$f" || { echo "missing $f"; exit 1; }
+          done
+          test "$(tail -n +2 outputs/alpha_diversity.csv | wc -l)" -eq 40
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-outputs
+          path: outputs/
+
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"   # same as the Renku app build
+      - run: pip install -r dashboard/requirements.txt
+      - name: Analysis functions
+        working-directory: dashboard
+        run: |
+          python - <<'PY'
+          import microbiome_data as md
+          counts, meta, tax = md.load()
+          f = md.filter_counts(counts)
+          md.alpha_table(f, meta)
+          coords, var = md.braycurtis_pcoa(f, meta)
+          assert counts.shape[0] == 40 and f.shape[1] > 1000, (counts.shape, f.shape)
+          print("samples", counts.shape[0], "ASVs kept", f.shape[1], "PCo var", [round(float(v), 1) for v in var])
+          PY
+      - name: Streamlit starts and answers
+        working-directory: dashboard
+        run: |
+          streamlit run microbiome_app.py --server.port 8501 --server.headless true --browser.gatherUsageStats false > st.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fs http://127.0.0.1:8501/_stcore/health; then echo; exit 0; fi
+            sleep 1
+          done
+          cat st.log; exit 1

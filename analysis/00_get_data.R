@@ -30,12 +30,12 @@ if (all(file.exists(file.path(data_dir, rename_map)))) {
 }
 
 # The connector is mounted next to the project root, e.g.
-# ../assessing-rhizosphere-community-doi-10.5281-zenodo.14514438/
+# ../assessing-rhizosphere-communit-doi-10.5281-zenodo.14514438/dgarrs/RhizCom-v2.0.0.zip
 connector <- Sys.glob("../*rhizosphere*zenodo*14514438*")
 if (length(connector) == 0) {
   stop("Could not find the Zenodo data connector (expected a directory next ",
        "to this project matching '*rhizosphere*zenodo*14514438*'). Mount the ",
-       "'assessing-rhizosphere-community-...-zenodo.14514438' data connector ",
+       "'Assessing rhizosphere community...' (doi 10.5281/zenodo.14514438) data connector ",
        "alongside this project, or place the files by hand in data/: ",
        paste(rename_map, collapse = ", "), ".")
 }
